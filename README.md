@@ -1,4 +1,4 @@
-# 우리 동네 재능나눔: 설치 안내
+# 남구종합사회복지관 주민 앱: 설치 안내
 
 시안의 디자인과 메뉴는 그대로 두고, 실제로 동작하는 웹앱으로 만들었습니다.
 
@@ -6,18 +6,19 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `index.html` | 앱 화면 전체 (홈, 재능나눔, 소식, 자원봉사, 후원, 문의, 내 정보, 관리) |
+| `index.html` | 앱 화면 전체 (홈, 복지관 소식, 재능나눔, 주민여가, 자원봉사, 후원, 문의, 내 정보, 관리) |
 | `config.js` | **직접 채울 설정** (Supabase 주소와 키, 복지관 이름, 연락처) |
 | `privacy.html` | 개인정보처리방침 **초안** (복지관 기준으로 확인 후 사용) |
 | `supabase/schema.sql` | 저장소 설계와 보안 규칙 (Supabase에 한 번 붙여넣기) |
+| `supabase/02_leisure.sql` | 추가: 주민여가 신청 표와 홈 제목 (schema.sql 다음에 한 번 실행) |
 | `vendor/supabase.js` | Supabase 연결 도구 (손대지 않아도 됩니다) |
 
 ## 누가 무엇을 볼 수 있나요
 
 | 내용 | 보는 사람 | 쓰는 사람 |
 |---|---|---|
-| 재능 글, 복지관 소식, 봉사 활동 목록 | 누구나 (로그인 없이) | 재능 글: 로그인한 주민 / 소식·활동: 관리자 |
-| 자원봉사 신청, 후원 상담, 문의 | **본인과 관리자만** | 로그인한 주민 |
+| 재능 글, 복지관 소식, 여가·봉사 프로그램 목록 | 누구나 (로그인 없이) | 재능 글: 로그인한 주민 / 소식·프로그램: 관리자 |
+| 주민여가 신청, 자원봉사 신청, 후원 상담, 문의 | **본인과 관리자만** | 로그인한 주민 |
 | 답변, 신청 상태 변경, 홈 꾸미기 | 관리자 | 관리자 |
 
 이 규칙은 화면이 아니라 **저장소 자체**에 걸려 있어서, 누가 화면을 조작해도 남의 정보를 꺼낼 수 없습니다.
@@ -36,7 +37,8 @@
 
 1. 왼쪽 메뉴 **SQL Editor** → **New query**를 누릅니다.
 2. `supabase/schema.sql` 내용을 통째로 붙여넣고 **Run**을 누릅니다.
-3. "Success"가 나오면 됩니다. **Table Editor**에 표 8개가 보여요.
+3. "Success"가 나오면 됩니다.
+4. 같은 방법으로 `supabase/02_leisure.sql`도 붙여넣고 **Run**을 누릅니다. **Table Editor**에 표 10개가 보여요.
 
 ### 3단계. config.js 채우기
 
@@ -113,6 +115,7 @@
 
 ```sql
 delete from volunteer_applications where status in ('완료','취소') and created_at < now() - interval '1 year';
+delete from leisure_applications   where status in ('완료','취소') and created_at < now() - interval '1 year';
 delete from donation_consults      where status in ('완료','취소') and created_at < now() - interval '1 year';
 delete from inquiries              where answer is not null        and created_at < now() - interval '1 year';
 ```

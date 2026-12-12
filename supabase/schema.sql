@@ -299,3 +299,7 @@ create policy "photos: 본인 또는 관리자 삭제" on storage.objects for de
 insert into public.volunteer_activities (title, schedule) values
   ('도시락 배달 봉사', '매주 수요일 오전'),
   ('어르신 말벗 봉사', '월 2회 · 시간 협의');
+
+-- =====================================================================
+--  ▶ 이어서 supabase/02_leisure.sql 도 실행하세요 (주민여가 신청, 홈 제목)
+-- =====================================================================
