@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 동네 재능나눔</title>
+<style>
+:root{--bg:#fbf7f1;--card:#fff;--ink:#29231d;--sub:#6f6458;--line:#e9e0d3;--pt:#c2541f;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1815;--card:#26221e;--ink:#f3ede5;--sub:#b9ada0;--line:#3a342d;--pt:#e8804a;--on:#1b1815}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif;word-break:keep-all}
+main{max-width:440px;margin:0 auto;padding:0 16px 100px}
+h1{font-size:24px;margin:14px 0 4px;outline:none}h2{font-size:19px;margin:22px 0 10px}h3{font-size:17px;margin:18px 0 8px}
+p{margin:0;color:var(--sub);outline:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card b{display:block}
+button,label.btn{font:inherit;cursor:pointer;border:0;border-radius:12px;background:var(--pt);color:var(--on);padding:12px 16px;display:inline-block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#cover{height:230px;margin:0 -16px;background:var(--line) center/cover no-repeat}
+.hint{font-size:14px;margin-top:2px}
+main>section{display:none}main>section.on{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.grid button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:18px 8px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+textarea,input,select{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);margin-bottom:10px}
+/* 실제 앱에서 추가된 부분 (색과 모양은 시안을 따름) */
+label.f{display:block;font-size:15px;color:var(--sub);margin-bottom:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+button.sm,label.btn.sm{padding:8px 12px;font-size:15px}
+button.ghost{background:none;color:var(--pt);border:1px solid var(--pt)}
+button.wide{width:100%;margin:4px 0 12px}
+.badge{display:inline-block;font-size:13px;line-height:1.6;padding:0 8px;border-radius:99px;border:1px solid var(--line);color:var(--sub);margin-right:4px;vertical-align:1px}
+.badge.pt{border-color:var(--pt);color:var(--pt)}
+.card img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-bottom:8px}
+.card.pick{cursor:pointer}.card.sel{border-color:var(--pt);box-shadow:0 0 0 1px var(--pt)}
+.body{white-space:pre-wrap;color:var(--ink);margin-top:8px}
+.answer{border-left:3px solid var(--pt);padding-left:10px;margin-top:8px;white-space:pre-wrap}
+.consent{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;color:var(--sub);margin-bottom:10px}
+.consent label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:15px;margin-top:6px;cursor:pointer}
+.consent input{width:auto;margin:4px 0 0}
+[role=status]{margin-top:8px;min-height:1.5em}
+.err{color:#b3261e}@media (prefers-color-scheme:dark){.err{color:#ffb4ab}}
+.kakao{background:#FEE500;color:#191919;width:100%;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 12px;font-size:15px}
+.tabs button.on{border-color:var(--pt);color:var(--pt);font-weight:700}
+.preview{max-width:100%;max-height:180px;border-radius:10px;display:block;margin-bottom:10px}
+.setup{background:#fff4d6;color:#5a4300;border-radius:12px;padding:12px;margin-top:12px;font-size:15px}
+small{font-weight:400;color:var(--sub)}
+a{color:var(--pt)}
+[hidden]{display:none!important}
+button.linkish{background:none;color:var(--sub);padding:4px 8px;font-size:14px;text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+<section id="home" class="on">
+  <div id="cover" role="img" aria-label="복지관 대표 사진"></div>
+  <h1 id="title">우리 동네 재능나눔</h1>
+  <p id="subtitle">이웃의 재능을 나누고, 복지관 소식을 만나요</p>
+  <div class="grid">
+    <button data-go="talent">🤝<br>재능나눔</button>
+    <button data-go="news">📢<br>복지관 소식</button>
+    <button data-go="volunteer">💪<br>자원봉사 신청</button>
+    <button data-go="donate">💝<br>후원하기</button>
+  </div>
+  <div id="setupNote" class="setup" hidden>아직 저장소(Supabase)가 연결되지 않았어요. README.md 안내에 따라 config.js를 채워 주세요.</div>
+</section>
+
+<section id="talent">
+  <h2>재능나눔</h2>
+  <button id="talentNew" class="wide">＋ 재능 올리기</button>
+  <div id="talentForm" class="card" hidden></div>
+  <div id="talentList"></div>
+</section>
+
+<section id="news">
+  <h2>복지관 소식</h2>
+  <div id="newsAdmin"></div>
+  <div id="newsList"></div>
+</section>
+
+<section id="ask">
+  <h2>문의하기</h2>
+  <div id="askBox"></div>
+</section>
+
+<section id="me">
+  <h2>내 정보</h2>
+  <div id="meBox"></div>
+</section>
+
+<section id="volunteer">
+  <h2>자원봉사 신청</h2>
+  <p class="hint">하고 싶은 활동을 누른 뒤 신청해 주세요.</p><br>
+  <div id="volList"></div>
+  <button id="volOpen" class="wide">봉사 신청하기</button>
+  <div id="volForm"></div>
+</section>
+
+<section id="donate">
+  <h2>후원하기</h2>
+  <div class="card pick" data-kind="정기 후원"><b>정기 후원</b><p>매달 꾸준히 마음을 나눠요</p></div>
+  <div class="card pick" data-kind="일시 후원"><b>일시 후원</b><p>원할 때 한 번 참여해요</p></div>
+  <div class="card pick" data-kind="물품 후원"><b>물품 후원</b><p>식료품·생활용품을 나눠요</p></div>
+  <button id="donOpen" class="wide">후원 상담 신청</button>
+  <div id="donForm"></div>
+</section>
+
+<section id="admin">
+  <h2>관리자</h2>
+  <div class="tabs" id="adminTabs">
+    <button data-tab="inq" class="on">문의 답변</button>
+    <button data-tab="vol">봉사 신청</button>
+    <button data-tab="don">후원 상담</button>
+    <button data-tab="act">봉사 활동</button>
+    <button data-tab="home">홈 꾸미기</button>
+    <button data-go="news">소식 등록</button>
+  </div>
+  <div id="adminBox"></div>
+</section>
+</main>
+<style>
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center}
+nav button{flex:1;max-width:90px;background:none;color:var(--sub);font-size:12px;white-space:nowrap;min-width:0;padding:10px 0;border-radius:0}
+nav button.on{color:var(--pt);font-weight:700}
+</style>
+<nav>
+  <button data-go="home" class="on">🏠<br>홈</button>
+  <button data-go="news">📢<br>소식</button>
+  <button data-go="ask">✉️<br>문의</button>
+  <button data-go="me">👤<br>내 정보</button>
+  <button data-go="admin" id="navAdmin" hidden>🛠<br>관리</button>
+</nav>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+const C=window.APP_CONFIG||{};
+const sb=(C.supabaseUrl&&C.supabaseAnonKey&&window.supabase)
+  ?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{flowType:'pkce'}}):null;
+let me=null,current='home';
+
+/* ---------- 작은 도우미 ---------- */
+// 화면 요소 만들기: 글자는 항상 textContent로 넣어서 남이 쓴 글이 코드로 실행되지 않게 합니다
+function h(tag,props,...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(v==null||v===false)continue;
+    if(k==='text')el.textContent=v;
+    else if(k==='class')el.className=v;
+    else if(k.startsWith('on'))el[k]=v;
+    else if(['value','checked','hidden','disabled','required','maxLength','rows','placeholder','type','accept','src','alt','name','href','target'].includes(k))el[k]=v;
+    else el.setAttribute(k,v===true?'':v);
+  }
+  for(const c of kids.flat()){if(c==null||c===false)continue;el.append(c.nodeType?c:document.createTextNode(String(c)))}
+  return el;
+}
+const status=()=>h('p',{role:'status'});
+function say(el,msg,bad){el.textContent=msg;el.classList.toggle('err',!!bad)}
+function errText(e){
+  const m=String(e&&e.message||e||'');
+  if(/row-level security|permission denied/i.test(m))return '권한이 없어요. 다시 로그인해 주세요.';
+  if(/check constraint|violates/i.test(m))return '입력한 내용을 다시 확인해 주세요.';
+  if(/Failed to fetch|NetworkError|network/i.test(m))return '인터넷 연결을 확인해 주세요.';
+  if(/신청할 수 없는/.test(m))return '지금은 신청할 수 없는 활동이에요.';
+  return m&&m.length<80&&/[가-힣]/.test(m)?m:'잠시 후 다시 시도해 주세요.';
+}
+const day=d=>new Date(d).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
+const photoUrl=p=>sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
+const field=(label,input)=>h('div',null,h('label',{class:'f',text:label}),input);
+const busy=async(btn,fn)=>{btn.disabled=true;try{return await fn()}finally{btn.disabled=false}};
+const cleanPhone=v=>v.replace(/[^0-9-]/g,'');
+const okPhone=v=>/^[0-9-]{9,15}$/.test(v)&&v.replace(/-/g,'').length>=9;
+
+// 사진을 1000px로 줄여서 올립니다
+function shrink(file,max=1000){
+  return new Promise((ok,no)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const k=Math.min(1,max/img.width),c=document.createElement('canvas');
+      c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b=>b?ok(b):no(new Error('사진을 읽지 못했어요.')),'image/jpeg',.82);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);no(new Error('이 사진 형식은 올릴 수 없어요. 다른 사진을 골라 주세요.'))};
+    img.src=url;
+  });
+}
+async function upload(file){
+  const blob=await shrink(file);
+  const path=`${me.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+  const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});
+  if(error)throw error;
+  return path;
+}
+async function removePhoto(path){if(path)await sb.storage.from('photos').remove([path])}
+// 사진 고르기 버튼 + 미리보기
+function photoPicker(){
+  const input=h('input',{type:'file',accept:'image/*'}),prev=h('img',{class:'preview',hidden:true,alt:'고른 사진 미리보기'});
+  input.onchange=()=>{const f=input.files[0];if(f){prev.src=URL.createObjectURL(f);prev.hidden=false}};
+  return {el:h('div',null,prev,h('label',{class:'btn sm ghost',style:'background:none;color:var(--pt);border:1px solid var(--pt);margin-bottom:10px'},'📷 사진 고르기 (선택)',input)),file:()=>input.files[0],reset:()=>{input.value='';prev.hidden=true}};
+}
+// 개인정보 수집·이용 동의
+function consentBox(items,purpose){
+  const cb=h('input',{type:'checkbox'});
+  return {el:h('div',{class:'consent'},
+    h('div',{text:`수집 항목: ${items}`}),h('div',{text:`이용 목적: ${purpose}`}),
+    h('div',{text:`보관 기간: ${C.retention||'신청 처리가 끝난 날부터 1년'} (회원 탈퇴 시 바로 삭제)`}),
+    h('div',{text:'동의하지 않으셔도 되지만, 그 경우 신청할 수 없어요. '},h('a',{href:'privacy.html',target:'_blank',text:'개인정보처리방침'})),
+    h('label',null,cb,h('span',{text:'[필수] 개인정보 수집·이용에 동의합니다'}))),checked:()=>cb.checked,reset:()=>{cb.checked=false}};
+}
+// 로그인이 필요할 때 보여 주는 상자
+function loginBox(why){
+  return h('div',{class:'card'},h('b',{text:'로그인이 필요해요'}),h('p',{text:why}),
+    h('div',{class:'row'},h('button',{class:'kakao',text:'💬 카카오로 로그인',onclick:login})));
+}
+function login(){
+  if(!sb)return alert('아직 저장소가 연결되지 않았어요.');
+  sessionStorage.setItem('back',current);
+  sb.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname}});
+}
+
+/* ---------- 화면 이동 ---------- */
+const loaders={home:loadHome,talent:loadTalents,news:loadNews,volunteer:loadVolunteer,donate:loadDonate,ask:loadAsk,me:loadMe,admin:loadAdmin};
+function go(id){
+  if(id==='admin'&&!(me&&me.is_admin))id='me';
+  current=id;
+  all('main>section').forEach(s=>s.classList.toggle('on',s.id===id));
+  all('nav button').forEach(n=>n.classList.toggle('on',n.dataset.go===id));
+  scrollTo(0,0);
+  if(sb)loaders[id]&&loaders[id]();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+/* ---------- 홈 ---------- */
+async function loadHome(){
+  const {data}=await sb.from('site_settings').select('title,subtitle,cover_path').eq('id',1).maybeSingle();
+  if(!data)return;
+  $('#title').textContent=data.title;$('#subtitle').textContent=data.subtitle;
+  document.title=data.title;
+  $('#cover').style.backgroundImage=data.cover_path?`url("${photoUrl(data.cover_path)}")`:'';
+}
+
+/* ---------- 재능나눔 ---------- */
+$('#talentNew').onclick=()=>{
+  const box=$('#talentForm');
+  if(!box.hidden){box.hidden=true;return}
+  box.hidden=false;
+  if(!me){box.replaceChildren(loginBox('재능 글은 로그인한 주민만 올릴 수 있어요. 둘러보기는 로그인 없이 가능해요.'));return}
+  const kind=h('select',null,h('option',{value:'offer',text:'🤝 재능을 나눠요'}),h('option',{value:'request',text:'🙋 재능이 필요해요'}));
+  const title=h('input',{maxLength:60,placeholder:'예: 옷 수선 도와드려요'});
+  const summary=h('input',{maxLength:60,placeholder:'예: 60대 · 주 1회 오전'});
+  const body=h('textarea',{rows:4,maxLength:2000,placeholder:'어떤 도움을 줄 수 있는지(필요한지) 적어 주세요'});
+  const pic=photoPicker(),st=status();
+  const btn=h('button',{class:'wide',text:'올리기'});
+  btn.onclick=()=>busy(btn,async()=>{
+    if(!title.value.trim())return say(st,'제목을 적어 주세요.',true);
+    try{
+      say(st,'올리는 중…');
+      const photo_path=pic.file()?await upload(pic.file()):null;
+      const {error}=await sb.from('talents').insert({kind:kind.value,title:title.value.trim(),summary:summary.value.trim(),body:body.value.trim(),photo_path});
+      if(error){await removePhoto(photo_path);throw error}
+      box.hidden=true;loadTalents();
+    }catch(e){say(st,errText(e),true)}
+  });
+  box.replaceChildren(field('종류',kind),field('제목',title),field('한 줄 소개 (나이대, 가능한 때)',summary),field('자세한 내용',body),pic.el,
+    h('p',{class:'hint',text:'🔒 글은 누구나 볼 수 있어요. 전화번호 같은 개인정보는 적지 마세요. 연결은 복지관이 도와드려요.'}),btn,st);
+};
+async function loadTalents(){
+  const box=$('#talentList');
+  if(!box.children.length)box.replaceChildren(h('p',{text:'불러오는 중…'}));
+  const {data,error}=await sb.from('talents').select('*').order('created_at',{ascending:false}).limit(100);
+  if(error)return box.replaceChildren(h('p',{class:'err',text:errText(error)}));
+  box.replaceChildren(...(data.length?data.map(talentCard):[h('p',{text:'아직 올라온 재능이 없어요. 첫 글을 올려 주세요!'})]));
+}
+function talentCard(t){
+  const st=status(),more=h('div',{hidden:true});
+  const mine=me&&(me.id===t.user_id||me.is_admin);
+  more.append(t.body?h('p',{class:'body',text:t.body}):'',
+    h('div',{class:'row'},
+      h('button',{class:'sm',text:t.kind==='offer'?'🙌 이 재능과 연결 요청':'🙋 제가 도울게요',onclick:()=>connect(t,more,st)}),
+      mine&&h('button',{class:'sm ghost',text:'삭제',onclick:async()=>{
+        if(!confirm('이 글을 지울까요?'))return;
+        const {error}=await sb.from('talents').delete().eq('id',t.id);
+        if(error)return say(st,errText(error),true);
+        await removePhoto(t.photo_path);loadTalents();
+      }})),st);
+  return h('div',{class:'card pick',onclick:e=>{if(!e.target.closest('button,textarea,input,label'))more.hidden=!more.hidden}},
+    t.photo_path&&h('img',{src:photoUrl(t.photo_path),alt:'',loading:'lazy'}),
+    h('b',null,h('span',{class:'badge pt',text:t.kind==='offer'?'나눠요':'필요해요'}),t.title),
+    h('p',{text:[t.summary,t.author_name].filter(Boolean).join(' · ')}),more);
+}
+// 재능 연결 요청은 복지관에 보내는 문의로 남습니다 (주민끼리 연락처를 바로 주고받지 않도록)
+function connect(t,more,st){
+  if(!me){more.append(loginBox('연결 요청은 로그인 후에 할 수 있어요.'));return}
+  if(more.querySelector('.connect'))return;
+  const msg=h('textarea',{rows:3,maxLength:500,placeholder:'남길 말 (선택): 가능한 시간 등'});
+  const btn=h('button',{class:'sm',text:'복지관에 보내기'});
+  const wrap=h('div',{class:'connect',style:'margin-top:10px'},msg,btn);
+  btn.onclick=()=>busy(btn,async()=>{
+    const body=`[재능 연결 요청] 「${t.title}」`+(msg.value.trim()?`\n${msg.value.trim()}`:'');
+    const {error}=await sb.from('inquiries').insert({talent_id:t.id,body});
+    if(error)return say(st,errText(error),true);
+    wrap.remove();say(st,'복지관에 전달했어요. 답변은 [내 정보]에서 볼 수 있어요.');
+  });
+  more.insertBefore(wrap,st);
+}
+
+/* ---------- 복지관 소식 ---------- */
+async function loadNews(){
+  const adm=$('#newsAdmin');adm.replaceChildren();
+  if(me&&me.is_admin)adm.append(newsForm());
+  const box=$('#newsList');
+  if(!box.children.length)box.replaceChildren(h('p',{text:'불러오는 중…'}));
+  const {data,error}=await sb.from('news').select('*').order('created_at',{ascending:false}).limit(50);
+  if(error)return box.replaceChildren(h('p',{class:'err',text:errText(error)}));
+  box.replaceChildren(...(data.length?data.map(n=>{
+    const more=h('div',{hidden:true},n.body?h('p',{class:'body',text:n.body}):'',h('p',{class:'hint',text:day(n.created_at)+' 등록'}),
+      me&&me.is_admin&&h('div',{class:'row'},h('button',{class:'sm ghost',text:'소식 삭제',onclick:async()=>{
+        if(!confirm('이 소식을 지울까요?'))return;
+        const {error}=await sb.from('news').delete().eq('id',n.id);
+        if(error)return alert(errText(error));
+        await removePhoto(n.photo_path);loadNews();
+      }})));
+    return h('div',{class:'card pick',onclick:e=>{if(!e.target.closest('button'))more.hidden=!more.hidden}},
+      n.photo_path&&h('img',{src:photoUrl(n.photo_path),alt:'',loading:'lazy'}),
+      h('b',{text:n.title}),h('p',{text:[n.status,n.target].filter(Boolean).join(' · ')}),more);
+  }):[h('p',{text:'등록된 소식이 아직 없어요.'})]));
+}
+function newsForm(){
+  const box=h('div',{class:'card',hidden:true});
+  const open=h('button',{class:'wide',text:'＋ 소식 등록 (관리자)',onclick:()=>{box.hidden=!box.hidden}});
+  const title=h('input',{maxLength:80,placeholder:'예: 부모·자녀 요리교실'});
+  const stat=h('input',{maxLength:20,placeholder:'예: 모집 중'});
+  const target=h('input',{maxLength:40,placeholder:'예: 영유아 가정'});
+  const body=h('textarea',{rows:5,maxLength:3000,placeholder:'일시, 장소, 신청 방법 등'});
+  const pic=photoPicker(),st=status(),btn=h('button',{class:'wide',text:'등록하기'});
+  btn.onclick=()=>busy(btn,async()=>{
+    if(!title.value.trim())return say(st,'제목을 적어 주세요.',true);
+    try{
+      say(st,'등록하는 중…');
+      const photo_path=pic.file()?await upload(pic.file()):null;
+      const {error}=await sb.from('news').insert({title:title.value.trim(),status:stat.value.trim(),target:target.value.trim(),body:body.value.trim(),photo_path});
+      if(error){await removePhoto(photo_path);throw error}
+      loadNews();
+    }catch(e){say(st,errText(e),true)}
+  });
+  box.append(field('제목',title),field('상태',stat),field('대상',target),field('내용',body),pic.el,btn,st);
+  return h('div',{style:'margin-bottom:12px'},open,box);
+}
+
+/* ---------- 자원봉사 신청 ---------- */
+let pickedAct=null;
+async function loadVolunteer(){
+  const box=$('#volList');
+  if(!box.children.length)box.replaceChildren(h('p',{text:'불러오는 중…'}));
+  const {data,error}=await sb.from('volunteer_activities').select('*').eq('is_open',true).order('id');
+  if(error)return box.replaceChildren(h('p',{class:'err',text:errText(error)}));
+  window._acts=data;
+  box.replaceChildren(...(data.length?data.map(a=>h('div',{class:'card pick'+(pickedAct===a.id?' sel':''),'data-act':a.id,onclick:()=>pickAct(a.id)},
+    h('b',{text:a.title}),h('p',{text:a.schedule}))):[h('p',{text:'지금 모집 중인 봉사 활동이 없어요.'})]));
+  $('#volForm').replaceChildren();
+}
+function pickAct(id){
+  pickedAct=id;
+  all('[data-act]').forEach(c=>c.classList.toggle('sel',+c.dataset.act===id));
+  const s=$('#volForm select');if(s)s.value=id;
+}
+$('#volOpen').onclick=()=>{
+  const box=$('#volForm');
+  if(box.children.length){box.replaceChildren();return}
+  if(!me)return box.replaceChildren(loginBox('봉사 신청은 로그인 후에 할 수 있어요. 신청 내역은 [내 정보]에서 확인해요.'));
+  const acts=window._acts||[];
+  if(!acts.length)return box.replaceChildren(h('p',{text:'지금 모집 중인 봉사 활동이 없어요.'}));
+  const act=h('select',{onchange:()=>pickAct(+act.value)},acts.map(a=>h('option',{value:a.id,text:a.title})));
+  if(pickedAct)act.value=pickedAct;
+  const name=h('input',{maxLength:30,placeholder:'이름',value:me.nickname==='이웃'?'':me.nickname});
+  const phone=h('input',{type:'tel',maxLength:15,placeholder:'010-0000-0000'});
+  const time=h('input',{maxLength:100,placeholder:'예: 평일 오전'});
+  const memo=h('textarea',{rows:3,maxLength:500,placeholder:'하고 싶은 말 (선택)'});
+  const ok=consentBox('이름, 연락처, 가능한 시간, 남긴 말','자원봉사 연락 및 활동 배정'),st=status();
+  const btn=h('button',{class:'wide',text:'신청하기'});
+  btn.onclick=()=>busy(btn,async()=>{
+    const p=cleanPhone(phone.value);
+    if(!name.value.trim())return say(st,'이름을 적어 주세요.',true);
+    if(!okPhone(p))return say(st,'연락처를 확인해 주세요. 예: 010-1234-5678',true);
+    if(!ok.checked())return say(st,'개인정보 수집·이용에 동의해 주세요.',true);
+    const {error}=await sb.from('volunteer_applications').insert({activity_id:+act.value,name:name.value.trim(),phone:p,available_time:time.value.trim(),memo:memo.value.trim(),consent:true});
+    if(error)return say(st,errText(error),true);
+    box.replaceChildren(h('div',{class:'card'},h('b',{text:'✅ 신청이 접수됐어요'}),h('p',{text:'복지관에서 연락드릴게요. 진행 상황은 [내 정보]에서 볼 수 있어요.'})));
+  });
+  box.replaceChildren(h('div',{class:'card',style:'margin-top:10px'},field('봉사 활동',act),field('이름',name),field('연락처',phone),field('가능한 시간',time),field('남길 말',memo),ok.el,btn,st));
+};
+
+/* ---------- 후원 상담 ---------- */
+let pickedKind=null;
+function loadDonate(){$('#donForm').replaceChildren()}
+all('#donate [data-kind]').forEach(c=>c.onclick=()=>{
+  pickedKind=c.dataset.kind;
+  all('#donate [data-kind]').forEach(x=>x.classList.toggle('sel',x===c));
+  const s=$('#donForm select');if(s)s.value=pickedKind;
+});
+$('#donOpen').onclick=()=>{
+  const box=$('#donForm');
+  if(box.children.length){box.replaceChildren();return}
+  if(!me)return box.replaceChildren(loginBox('후원 상담 신청은 로그인 후에 할 수 있어요.'));
+  const kind=h('select',null,['정기 후원','일시 후원','물품 후원'].map(k=>h('option',{value:k,text:k})));
+  if(pickedKind)kind.value=pickedKind;
+  const name=h('input',{maxLength:30,placeholder:'이름',value:me.nickname==='이웃'?'':me.nickname});
+  const phone=h('input',{type:'tel',maxLength:15,placeholder:'010-0000-0000'});
+  const time=h('input',{maxLength:100,placeholder:'예: 평일 오후 2시 이후'});
+  const memo=h('textarea',{rows:3,maxLength:500,placeholder:'궁금한 점 (선택)'});
+  const ok=consentBox('이름, 연락처, 상담 희망 시간, 남긴 말','후원 상담 연락'),st=status();
+  const btn=h('button',{class:'wide',text:'상담 신청하기'});
+  btn.onclick=()=>busy(btn,async()=>{
+    const p=cleanPhone(phone.value);
+    if(!name.value.trim())return say(st,'이름을 적어 주세요.',true);
+    if(!okPhone(p))return say(st,'연락처를 확인해 주세요. 예: 010-1234-5678',true);
+    if(!ok.checked())return say(st,'개인정보 수집·이용에 동의해 주세요.',true);
+    const {error}=await sb.from('donation_consults').insert({kind:kind.value,name:name.value.trim(),phone:p,preferred_time:time.value.trim(),memo:memo.value.trim(),consent:true});
+    if(error)return say(st,errText(error),true);
+    box.replaceChildren(h('div',{class:'card'},h('b',{text:'✅ 상담 신청이 접수됐어요'}),h('p',{text:'담당자가 연락드릴게요. 진행 상황은 [내 정보]에서 볼 수 있어요.'})));
+  });
+  box.replaceChildren(h('div',{class:'card',style:'margin-top:10px'},
+    h('p',{class:'hint',text:'💡 계좌번호나 카드 정보는 이곳에 적지 마세요. 후원 방법은 상담 때 안내해 드려요.'}),h('br'),
+    field('후원 종류',kind),field('이름',name),field('연락처',phone),field('연락받기 좋은 시간',time),field('남길 말',memo),ok.el,btn,st));
+};
+
+/* ---------- 문의 ---------- */
+function loadAsk(){
+  const box=$('#askBox');
+  if(!me)return box.replaceChildren(h('p',{class:'hint',text:'문의 내용과 답변은 나와 복지관 담당자만 볼 수 있어요.'}),h('br'),loginBox('문의는 로그인 후에 남길 수 있어요. 답변이 오면 [내 정보]에서 확인해요.'));
+  const text=h('textarea',{rows:5,maxLength:2000,placeholder:'궁금한 점을 적어주세요'}),st=status();
+  const btn=h('button',{text:'문의 남기기'});
+  btn.onclick=()=>busy(btn,async()=>{
+    if(!text.value.trim())return say(st,'문의 내용을 적어 주세요.',true);
+    const {error}=await sb.from('inquiries').insert({body:text.value.trim()});
+    if(error)return say(st,errText(error),true);
+    text.value='';say(st,'문의를 남겼어요. 답변은 [내 정보]에서 볼 수 있어요.');
+  });
+  box.replaceChildren(text,btn,st,h('p',{class:'hint',text:'🔒 문의 내용과 답변은 나와 복지관 담당자만 볼 수 있어요.'}),
+    h('div',{class:'row'},h('button',{class:'sm ghost',text:'내 문의와 답변 보기','data-go':'me'})));
+}
+
+/* ---------- 내 정보 ---------- */
+const STATUS_LABEL={'접수':'접수됨','확인':'복지관 확인','완료':'완료','취소':'취소함'};
+async function loadMe(){
+  const box=$('#meBox');
+  if(!me)return box.replaceChildren(h('p',{class:'hint',text:'내가 올린 재능, 신청 내역, 문의 답변을 볼 수 있어요.'}),h('br'),loginBox('카카오 계정으로 간편하게 로그인해요. 처음이면 자동으로 가입돼요.'),
+    h('p',{class:'hint'},h('a',{href:'privacy.html',target:'_blank',text:'개인정보처리방침'})));
+  box.replaceChildren(h('p',{text:'불러오는 중…'}));
+  const [t,v,d,q]=await Promise.all([
+    sb.from('talents').select('*').eq('user_id',me.id).order('created_at',{ascending:false}),
+    sb.from('volunteer_applications').select('*').eq('user_id',me.id).order('created_at',{ascending:false}),
+    sb.from('donation_consults').select('*').eq('user_id',me.id).order('created_at',{ascending:false}),
+    sb.from('inquiries').select('*').eq('user_id',me.id).order('created_at',{ascending:false})]);
+  const bad=[t,v,d,q].find(r=>r.error);
+  if(bad)return box.replaceChildren(h('p',{class:'err',text:errText(bad.error)}));
+
+  // 인사 + 이름 바꾸기 (누르면 펼쳐짐)
+  const hello=h('b',{style:'font-size:19px',text:`👋 ${me.nickname} 님`});
+  const nick=h('input',{maxLength:30,value:me.nickname,style:'flex:1;min-width:0;margin:0'}),nst=status();
+  const nbtn=h('button',{class:'sm',text:'저장'});
+  const editRow=h('div',{hidden:true,style:'margin-top:10px'},h('p',{class:'hint',text:'재능 글에 이 이름이 보여요.'}),h('div',{class:'row'},nick,nbtn),nst);
+  nbtn.onclick=()=>busy(nbtn,async()=>{
+    const n=nick.value.trim();if(!n)return say(nst,'이름을 적어 주세요.',true);
+    const {error}=await sb.from('profiles').update({nickname:n}).eq('id',me.id);
+    if(error)return say(nst,errText(error),true);
+    me.nickname=n;hello.textContent=`👋 ${n} 님`;say(nst,'바꿨어요.');
+  });
+  const profile=h('div',{class:'card'},
+    h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},
+      h('div',null,hello,h('p',{class:'hint',text:'카카오 계정으로 로그인했어요'+(me.is_admin?' · 🛠 관리자':'')})),
+      h('button',{class:'sm ghost',style:'flex:none',text:'이름 바꾸기',onclick:()=>{editRow.hidden=!editRow.hidden}})),
+    editRow);
+  // 비어 있을 때: 안내 + 바로 가기 버튼
+  const empty=(txt,...links)=>h('div',null,h('p',{text:txt}),h('div',{class:'row'},links.map(([label,to])=>h('button',{class:'sm ghost',text:label,'data-go':to}))));
+  // 내가 올린 재능
+  const talents=h('div',{class:'card'},h('b',{text:'내가 올린 재능'}),
+    t.data.length?t.data.map(x=>h('p',{style:'margin-top:6px'},h('span',{class:'badge',text:x.kind==='offer'?'나눠요':'필요해요'}),x.title,' ',
+      h('button',{class:'sm ghost',style:'padding:2px 10px;margin-left:4px',text:'삭제',onclick:async()=>{
+        if(!confirm('이 글을 지울까요?'))return;
+        const {error}=await sb.from('talents').delete().eq('id',x.id);
+        if(error)return alert(errText(error));
+        await removePhoto(x.photo_path);loadMe();
+      }}))):empty('아직 올린 재능이 없어요. 잘하는 것이나 도움이 필요한 일을 올려 보세요.',['＋ 재능 올리기','talent']));
+  // 신청한 프로그램 (봉사 + 후원 상담)
+  const apps=[...v.data.map(x=>({...x,tbl:'volunteer_applications',label:'💪 '+x.activity_title})),...d.data.map(x=>({...x,tbl:'donation_consults',label:'💝 '+x.kind+' 상담'}))]
+    .sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  const programs=h('div',{class:'card'},h('b',{text:'신청한 프로그램'}),
+    apps.length?apps.map(x=>h('div',{style:'margin-top:8px'},
+      h('p',{style:'color:var(--ink)'},h('span',{class:'badge'+(x.status==='확인'?' pt':''),text:STATUS_LABEL[x.status]}),x.label),
+      h('p',{class:'hint',text:day(x.created_at)+' 신청'}),
+      (x.status==='접수'||x.status==='확인')&&h('button',{class:'sm ghost',style:'padding:2px 10px',text:'신청 취소',onclick:async()=>{
+        if(!confirm('신청을 취소할까요?'))return;
+        const {error}=await sb.from(x.tbl).update({status:'취소'}).eq('id',x.id);
+        if(error)return alert(errText(error));loadMe();
+      }}))):empty('아직 신청한 프로그램이 없어요.',['💪 봉사 신청','volunteer'],['💝 후원 상담','donate']));
+  // 내 문의와 답변
+  const inqs=h('div',{class:'card'},h('b',{text:'내 문의와 답변'}),
+    q.data.length?q.data.map(x=>h('div',{style:'margin-top:10px'},
+      h('p',{class:'body',text:x.body}),h('p',{class:'hint',text:day(x.created_at)}),
+      x.answer?h('p',{class:'answer',text:'💬 '+x.answer}):h('p',{class:'hint',text:'⏳ 답변을 기다리고 있어요'}))):empty('아직 남긴 문의가 없어요. 궁금한 점은 언제든 물어보세요.',['✉️ 문의하기','ask']));
+
+  const out=h('button',{class:'sm ghost',text:'로그아웃',onclick:async()=>{await sb.auth.signOut();}});
+  // 회원 탈퇴는 실수로 누르지 않게 작은 글씨로 맨 아래에
+  const leave=h('button',{class:'linkish',text:'회원 탈퇴',onclick:()=>withdraw(leave)});
+  box.replaceChildren(profile,talents,programs,inqs,
+    h('div',{class:'row',style:'justify-content:space-between;margin-top:14px'},out,h('a',{href:'privacy.html',target:'_blank',text:'개인정보처리방침',style:'font-size:15px'})),
+    h('div',{style:'text-align:center;margin-top:28px'},leave));
+}
+async function withdraw(btn){
+  if(!confirm('탈퇴하면 올린 글, 신청 내역, 문의가 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?'))return;
+  await busy(btn,async()=>{
+    const {data:files}=await sb.storage.from('photos').list(me.id,{limit:1000});
+    if(files&&files.length)await sb.storage.from('photos').remove(files.map(f=>`${me.id}/${f.name}`));
+    const {error}=await sb.rpc('delete_me');
+    if(error)return alert(errText(error));
+    await sb.auth.signOut();alert('탈퇴가 끝났어요. 그동안 고마웠어요.');
+  });
+}
+
+/* ---------- 관리자 ---------- */
+let adminTab='inq';
+all('#adminTabs [data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;all('#adminTabs [data-tab]').forEach(x=>x.classList.toggle('on',x===b));loadAdmin()});
+function loadAdmin(){
+  if(!(me&&me.is_admin))return;
+  ({inq:adminInq,vol:()=>adminApps('volunteer_applications'),don:()=>adminApps('donation_consults'),act:adminActs,home:adminHome})[adminTab]();
+}
+async function adminInq(){
+  const box=$('#adminBox');box.replaceChildren(h('p',{text:'불러오는 중…'}));
+  const {data,error}=await sb.from('inquiries').select('*, profiles(nickname)').order('created_at',{ascending:false}).limit(200);
+  if(error)return box.replaceChildren(h('p',{class:'err',text:errText(error)}));
+  data.sort((a,b)=>(!!a.answer)-(!!b.answer));
+  box.replaceChildren(h('p',{class:'hint',text:`답변 기다리는 문의 ${data.filter(x=>!x.answer).length}건`}),
+    ...data.map(x=>{
+      const ans=h('textarea',{rows:3,maxLength:2000,value:x.answer||'',placeholder:'답변을 적어 주세요'}),st=status();
+      const btn=h('button',{class:'sm',text:x.answer?'답변 고치기':'답변 저장'});
+      btn.onclick=()=>busy(btn,async()=>{
+        if(!ans.value.trim())return say(st,'답변을 적어 주세요.',true);
+        const {error}=await sb.from('inquiries').update({answer:ans.value.trim(),answered_at:new Date().toISOString()}).eq('id',x.id);
+        if(error)return say(st,errText(error),true);
+        say(st,'저장했어요. 문의한 분의 [내 정보]에 보여요.');
+      });
+      return h('div',{class:'card'},
+        h('p',{class:'hint'},h('span',{class:'badge'+(x.answer?'':' pt'),text:x.answer?'답변함':'답변 대기'}),`${x.profiles?x.profiles.nickname:'탈퇴 회원'} · ${day(x.created_at)}`),
+        h('p',{class:'body',text:x.body}),h('br'),ans,btn,st);
+    }));
+}
+async function adminApps(tbl){
+  const box=$('#adminBox');box.replaceChildren(h('p',{text:'불러오는 중…'}));
+  const {data,error}=await sb.from(tbl).select('*, profiles(nickname)').order('created_at',{ascending:false}).limit(300);
+  if(error)return box.replaceChildren(h('p',{class:'err',text:errText(error)}));
+  const vol=tbl==='volunteer_applications';
+  box.replaceChildren(h('p',{class:'hint',text:'🔒 연락처는 연락 목적으로만 쓰고, 처리가 끝나고 보관 기간이 지나면 지워 주세요.'}),h('br'),
+    ...(data.length?data.map(x=>{
+      const sel=h('select',{style:'width:auto;margin:0'},['접수','확인','완료','취소'].map(s=>h('option',{value:s,text:s})));
+      sel.value=x.status;const st=status();
+      sel.onchange=async()=>{const {error}=await sb.from(tbl).update({status:sel.value}).eq('id',x.id);say(st,error?errText(error):'상태를 바꿨어요.',!!error)};
+      return h('div',{class:'card'},
+        h('b',{text:vol?x.activity_title:x.kind}),
+        h('p',{style:'color:var(--ink)',text:`${x.name} · ${x.phone}`}),
+        h('p',{text:(vol?'가능한 시간: ':'연락 희망: ')+((vol?x.available_time:x.preferred_time)||'-')}),
+        x.memo&&h('p',{class:'body',text:x.memo}),
+        h('p',{class:'hint',text:`${day(x.created_at)} 신청`}),
+        h('div',{class:'row'},sel,h('button',{class:'sm ghost',text:'기록 삭제',onclick:async()=>{
+          if(!confirm('이 신청 기록(개인정보 포함)을 지울까요?'))return;
+          const {error}=await sb.from(tbl).delete().eq('id',x.id);
+          if(error)return say(st,errText(error),true);adminApps(tbl);
+        }})),st);
+    }):[h('p',{text:'아직 신청이 없어요.'})]));
+}
+async function adminActs(){
+  const box=$('#adminBox');box.replaceChildren(h('p',{text:'불러오는 중…'}));
+  const {data,error}=await sb.from('volunteer_activities').select('*').order('id');
+  if(error)return box.replaceChildren(h('p',{class:'err',text:errText(error)}));
+  const title=h('input',{maxLength:60,placeholder:'예: 도시락 배달 봉사'}),sched=h('input',{maxLength:60,placeholder:'예: 매주 수요일 오전'}),st=status();
+  const add=h('button',{class:'wide',text:'활동 추가'});
+  add.onclick=()=>busy(add,async()=>{
+    if(!title.value.trim())return say(st,'활동 이름을 적어 주세요.',true);
+    const {error}=await sb.from('volunteer_activities').insert({title:title.value.trim(),schedule:sched.value.trim()});
+    if(error)return say(st,errText(error),true);adminActs();
+  });
+  box.replaceChildren(h('div',{class:'card'},h('b',{text:'새 봉사 활동'}),h('br'),field('활동 이름',title),field('일정',sched),add,st),
+    ...data.map(a=>h('div',{class:'card'},h('b',null,h('span',{class:'badge'+(a.is_open?' pt':''),text:a.is_open?'모집 중':'마감'}),a.title),h('p',{text:a.schedule}),
+      h('div',{class:'row'},
+        h('button',{class:'sm ghost',text:a.is_open?'마감하기':'다시 모집',onclick:async()=>{
+          const {error}=await sb.from('volunteer_activities').update({is_open:!a.is_open}).eq('id',a.id);
+          if(error)return alert(errText(error));adminActs();}}),
+        h('button',{class:'sm ghost',text:'삭제',onclick:async()=>{
+          if(!confirm('이 활동을 지울까요? (이미 들어온 신청 내역은 남아요)'))return;
+          const {error}=await sb.from('volunteer_activities').delete().eq('id',a.id);
+          if(error)return alert(errText(error));adminActs();}})))));
+}
+async function adminHome(){
+  const box=$('#adminBox');
+  const {data}=await sb.from('site_settings').select('*').eq('id',1).maybeSingle();
+  const s=data||{};
+  const title=h('input',{maxLength:40,value:s.title||''}),sub=h('input',{maxLength:80,value:s.subtitle||''});
+  const pic=photoPicker(),st=status(),btn=h('button',{class:'wide',text:'저장하기'});
+  btn.onclick=()=>busy(btn,async()=>{
+    try{
+      say(st,'저장하는 중…');
+      const patch={title:title.value.trim()||'우리 동네 재능나눔',subtitle:sub.value.trim(),updated_at:new Date().toISOString()};
+      if(pic.file())patch.cover_path=await upload(pic.file());
+      const {error}=await sb.from('site_settings').update(patch).eq('id',1);
+      if(error)throw error;
+      if(patch.cover_path&&s.cover_path)await removePhoto(s.cover_path);
+      say(st,'저장했어요. 홈 화면에 바로 보여요.');loadHome();
+    }catch(e){say(st,errText(e),true)}
+  });
+  box.replaceChildren(h('div',{class:'card'},
+    s.cover_path&&h('img',{src:photoUrl(s.cover_path),alt:'지금 대표 사진'}),
+    field('제목',title),field('소개 문구',sub),h('label',{class:'f',text:'대표 사진 바꾸기'}),pic.el,btn,st));
+}
+
+/* ---------- 시작 ---------- */
+async function refreshMe(session){
+  if(!session){me=null}
+  else{
+    const {data}=await sb.from('profiles').select('id,nickname,is_admin').eq('id',session.user.id).maybeSingle();
+    me=data||{id:session.user.id,nickname:'이웃',is_admin:false};
+  }
+  $('#navAdmin').hidden=!(me&&me.is_admin);
+}
+if(!sb){$('#setupNote').hidden=false}
+else{
+  const q=new URLSearchParams(location.search);
+  if(q.get('error_description')){alert('로그인하지 못했어요. 다시 시도해 주세요.');history.replaceState(null,'',location.pathname)}
+  let lastId;
+  sb.auth.onAuthStateChange((ev,session)=>{
+    // Supabase 안내대로, 이 안에서는 바로 다른 요청을 하지 않고 잠깐 뒤에 처리합니다
+    setTimeout(async()=>{
+      await refreshMe(session);
+      const id=me&&me.id;
+      if(ev!=='INITIAL_SESSION'&&id===lastId)return;
+      lastId=id;
+      if(location.search.includes('code='))history.replaceState(null,'',location.pathname);
+      const back=sessionStorage.getItem('back');
+      if(me&&back){sessionStorage.removeItem('back');go(back)}else go(current);
+    },0);
+  });
+}
+</script>
+</body>
+</html>

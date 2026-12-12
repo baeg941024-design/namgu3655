@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보처리방침</title>
+<style>
+:root{--bg:#fbf7f1;--card:#fff;--ink:#29231d;--sub:#6f6458;--line:#e9e0d3;--pt:#c2541f}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1815;--card:#26221e;--ink:#f3ede5;--sub:#b9ada0;--line:#3a342d;--pt:#e8804a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,sans-serif;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:24px}h2{font-size:18px;margin-top:28px}
+p,li{color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+a{color:var(--pt)}
+</style>
+</head>
+<body>
+<main>
+<!-- 초안입니다. 복지관의 실제 운영 방식과 법률 검토에 맞춰 고친 뒤 공개하세요. -->
+<h1><span class="org">남구종합사회복지관</span> 개인정보처리방침</h1>
+<p><span class="org">남구종합사회복지관</span>(이하 "복지관")은 「우리 동네 재능나눔」 앱을 운영하면서 이용자의 개인정보를 「개인정보 보호법」에 따라 안전하게 처리합니다.</p>
+
+<h2>1. 수집하는 개인정보와 이용 목적</h2>
+<table>
+<tr><th>구분</th><th>수집 항목</th><th>이용 목적</th></tr>
+<tr><td>회원 가입 (카카오 로그인)</td><td>카카오 회원 번호, 닉네임, 이메일(선택 동의한 경우)</td><td>본인 확인, 글과 신청 내역 관리</td></tr>
+<tr><td>자원봉사 신청</td><td>이름, 연락처, 가능한 시간, 남긴 말</td><td>자원봉사 연락 및 활동 배정</td></tr>
+<tr><td>후원 상담 신청</td><td>이름, 연락처, 상담 희망 시간, 남긴 말</td><td>후원 상담 연락</td></tr>
+<tr><td>문의, 재능 연결 요청</td><td>문의 내용</td><td>문의 답변, 재능 연결</td></tr>
+</table>
+<p>재능 글과 복지관 소식은 누구나 볼 수 있는 공개 게시물입니다. 재능 글에는 개인정보(전화번호, 주소 등)를 적지 마세요.</p>
+
+<h2>2. 보관 기간</h2>
+<p>신청과 문의 정보는 <b class="retention">신청 처리가 끝난 날부터 1년</b> 동안 보관한 뒤 지웁니다. 회원 탈퇴를 하면 올린 글, 신청 내역, 문의가 바로 모두 지워집니다.</p>
+
+<h2>3. 누가 볼 수 있나요</h2>
+<p>신청 내역과 문의는 본인과 복지관 담당자(관리자)만 볼 수 있습니다. 다른 이용자에게는 보이지 않습니다. 복지관은 개인정보를 제3자에게 제공하지 않습니다.</p>
+
+<h2>4. 처리 위탁 및 저장 위치</h2>
+<table>
+<tr><th>맡기는 곳</th><th>맡기는 일</th></tr>
+<tr><td>Supabase Inc. (미국)</td><td>데이터와 사진 보관 (저장 위치: 서울 리전)</td></tr>
+<tr><td>㈜카카오</td><td>로그인(본인 확인)</td></tr>
+</table>
+
+<h2>5. 이용자의 권리</h2>
+<p>앱의 [내 정보]에서 본인의 글, 신청 내역, 문의를 언제든 확인하고 취소하거나 지울 수 있습니다. 회원 탈퇴도 [내 정보]에서 할 수 있습니다. 그 밖의 열람, 정정, 삭제 요청은 아래 연락처로 해 주세요.</p>
+
+<h2>6. 개인정보 보호책임자</h2>
+<p><span class="officer">개인정보 보호책임자 윤성희</span> · 전화 <span class="phone">051-647-3655</span></p>
+
+<h2>7. 시행일</h2>
+<p>이 방침은 2027년 1월 1일부터 시행합니다.</p>
+<p><a href="./">← 앱으로 돌아가기</a></p>
+</main>
+<script src="config.js"></script>
+<script>
+const C=window.APP_CONFIG||{};
+const fill=(sel,v)=>{if(v)document.querySelectorAll(sel).forEach(e=>e.textContent=v)};
+fill('.org',C.orgName);fill('.retention',C.retention);fill('.officer',C.privacyOfficer);fill('.phone',C.contactPhone);
+if(C.orgName)document.title=C.orgName+' 개인정보처리방침';
+</script>
+</body>
+</html>
